@@ -1,25 +1,28 @@
-## KAN-STNet
-A Novel High-Dimensional Spatiotemporal Prediction Framework Based on Kolmogorov-Arnold Networks
+# KAN-STNet
+A Spatiotemporal Prediction Framework via STI-Embedded Kolmogorov-Arnold Networks and Task-Oriented Feature Learning
 
-## Overview
-KAN-STNet is a novel high-dimensional spatiotemporal prediction framework that integrates three core technologies: delay embedding theory, spatiotemporal information transformation (STI), and Kolmogorov-Arnold Network (KAN).
-It constructs a dual-manifold learning architecture:
-Reconstruction manifold
-Feature manifold
-The model combines:
-CNN & MLP for spatial feature extraction
-Chebyshev-based KAN for temporal dynamic modeling
-STI equations for manifold mapping
-KAN-STNet supports accurate multi-step prediction in a single forward pass, enabling efficient and scalable long-term spatiotemporal forecasting.
+## Architecture
 
-## Environment Requirements
-Python == 3.7.5
-h5py == 3.8.0
-tensorflow == 2.1.0
-numpy == 1.21.6
-pillow == 9.5.0
-scikit-learn == 1.0.2
-pickle == 1.4.1
+- **Temporal module**: Chebyshev-KAN (edge-wise learnable Chebyshev
+  polynomials) + parallel SeparableConv1D, fused via residual addition.
+- **Spatial module**: time-distributed CNN-MLP (locality + translation
+  equivariance on the variable axis).
+- **Fusion module**: FiLM conditioning (`D_fused = M_time + gamma * M_spatial + beta`)
+  followed by a time-distributed MLP that maps to the delay-embedding
+  space `D~ ∈ R^{B×n×S}`.
+- **Algebraic inversion**: `Matrix2Y` averages anti-diagonals of `D~`
+  to recover the `S-1`-step forecast.
+- **Losses**: `L_total = λ_tc · L_tc + λ_known · L_known` (structural
+  losses only, no direct prediction loss, as per method §3.4).
+
+## Environment
+
+Python 3.7.5, TensorFlow 2.1.0, NumPy 1.21.6, scikit-learn 1.0.2.
+
+```bash
+conda create -n kan_stnet python=3.7.5
+conda activate kan_stnet
+pip install -r requirements.txt
 
 ## Installation & Setup
 1. Clone Repository
@@ -41,19 +44,16 @@ Open data_processing.py
 Replace DATA_BASE_DIR with your actual project path
 
 ## How to Run
-1. Train the Model
+Training:
+
 bash
-python train.py
-This will generate model weights.
-2. Evaluate the Model
-Open eval.py
-Replace the path= parameter with your trained weight file path
-Run:
+python train.py --dataset lorenz96
+python train.py --dataset lorenz_time_invariant
+python train.py --dataset ks
+Evaluation:
+
 bash
-python eval.py
-Run Time
-Installation: A few minutes
-Training & Evaluation: Normally completed within a few hours
+python eval.py --dataset lorenz96 --weights logs/.../weights_epoch_XXXX.h5
 
 ## License
 This project is released under the **MIT License**.
